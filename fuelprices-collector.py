@@ -63,12 +63,14 @@ REQUEST_DELAY = 2
 def write_fuel_prices(timestamp, jet, avanti, jet_langenrohr, bp):
     host, _, port = DATABASE_URL.partition(":")
     connection = None
+    logging.info("Writing row for %s", timestamp)
     try:
         connection = psycopg2.connect(user=DATABASE_USERNAME,
                                       password=DATABASE_PASSWORD,
                                       host=host,
                                       port=port or "5432",
-                                      database="fuelprices")
+                                      database="fuelprices",
+                                      connect_timeout=10)
         cursor = connection.cursor()
         insert_query = """insert into fuelprices (timestamp, jet, avanti, jet_langenrohr, bp) values (%s, %s, %s, %s, %s)"""
         insert_values = (timestamp, jet, avanti, jet_langenrohr, bp)
